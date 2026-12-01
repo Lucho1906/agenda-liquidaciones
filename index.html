@@ -286,7 +286,7 @@ dialog { overflow: auto; }
 .inf2 .hbar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .inf2 .att { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .inf2 .att li { list-style: none; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 12.5px; }
-.inf2 .chip2, .inf2 .chip.cr, .inf2 .chip.at, .inf2 .chip.ok { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid; white-space: nowrap; background: none; width: auto; color: var(--ink); }
+.inf2 .chip2, .inf2 .chip.cr, .inf2 .chip.at, .inf2 .chip.ok, .inf2 .chip.na { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid; white-space: nowrap; background: none; width: auto; color: var(--ink); }
 .inf2 .chip i { font-style: normal; font-weight: 800; }
 .inf2 .chip.cr { border-color: var(--late); background: color-mix(in srgb, var(--late) 14%, transparent); } .inf2 .chip.cr i { color: var(--late); }
 .inf2 .chip.at { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); } .inf2 .chip.at i { color: var(--warn); }
@@ -317,6 +317,57 @@ dialog { overflow: auto; }
 .inf2 .defs dl { margin: 10px 0 0; display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 6px 16px; font-size: 12px; }
 .inf2 .defs dt { font-weight: 600; } .inf2 .defs dd { margin: 0; color: var(--muted); }
 @media (max-width: 640px) { .inf2 .defs dl { grid-template-columns: minmax(0, 1fr); } .inf2 .defs dd { margin-bottom: 6px; } }
+/* Informe gráfico: tarjetas por contrato, mapa de los FOIN, donas del equipo y animaciones al abrir */
+.inf2 { --ix-co: #4ade80; --ix-in: #c084fc; --ix-pr: #8b98a5; }
+.inf2 .lqc { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.inf2 .lqc-c { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.inf2 .lqc-h { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.inf2 .lqc-h .pdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.inf2 .lqc-b { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.inf2 .lqc-v { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; min-width: 0; }
+.inf2 .lqc-v span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inf2 .lqc-c .spark { height: 32px; }
+.inf2 .chip.na { border-color: var(--line); color: var(--muted); }
+.inf2 .ixring { width: 88px; height: 88px; flex: none; }
+.inf2 .ixring circle, .inf2 .donut circle { fill: none; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.inf2 .ixring circle { stroke-linecap: round; }
+.inf2 .ixring text { fill: var(--ink); font: 700 19px var(--f); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.inf2 .ixring .sub { fill: var(--muted); font-size: 9.5px; font-weight: 400; }
+.inf2 .fwrap { overflow-x: auto; }
+.inf2 .fmap { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 560px; font-size: 12px; }
+.inf2 .fmap th { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; }
+.inf2 .fmap th:first-child, .inf2 .fmap td:first-child { text-align: left; }
+.inf2 .fmap td.fc { background: var(--e); color: #0f1419; border-radius: 6px; height: 32px; text-align: center; font-weight: 700; font-size: 10.5px; }
+.inf2 .fmap td.na { background: none; border: 1px dashed var(--line); color: var(--muted); font-weight: 400; }
+.inf2 .fmap td.cur { box-shadow: 0 0 0 2px var(--ink); }
+.inf2 .fmap tr.fgrp td { padding-top: 10px; font-weight: 700; }
+.inf2 .fmap tr.fgrp .pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.inf2 .fmap td.fav { width: 110px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.inf2 .mbar { height: 5px; background: var(--card); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.inf2 .mbar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.inf2 .fleg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted); }
+.inf2 .fleg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.inf2 .fmap td.wave { animation: ixOnda .5s cubic-bezier(.3,1.5,.5,1) both; }
+.inf2 .fmap td.cur.wave { animation: ixOnda .5s cubic-bezier(.3,1.5,.5,1) both, ixPulso 1.2s ease-in-out 3; }
+@keyframes ixOnda { from { transform: scale(.4) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ixPulso { 50% { transform: scale(1.08); box-shadow: 0 0 0 2px var(--ink), 0 0 18px 4px color-mix(in srgb, var(--accent) 65%, transparent); } }
+.inf2 .person { position: relative; }
+.inf2 .pdon { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.inf2 .donut { width: 92px; height: 92px; flex: none; }
+.inf2 .donut circle { stroke-width: 12; }
+.inf2 .donut .seg { stroke-linecap: round; }
+.inf2 .donut text { font: 800 21px var(--f); text-anchor: middle; }
+.inf2 .donut .ini.bota { animation: ixRebote .7s cubic-bezier(.3,1.8,.5,1) .8s both; transform-box: fill-box; transform-origin: center; }
+@keyframes ixRebote { from { transform: scale(0); } to { transform: scale(1); } }
+.inf2 .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.inf2 .chispa { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; animation: ixChispa 1s ease-out forwards; }
+@keyframes ixChispa { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+.inf2 .trendp { width: 100%; height: auto; display: block; }
+.inf2 .tleg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.inf2 .tleg i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: 3px; }
+.inf2 details.tdet summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .inf2 * { animation: none !important; } }
+@media print { .inf2 .chispa { display: none; } .inf2 details.tdet .tbl-wrap { display: block; } }
 .inf2 .foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 @media print { .inf2 .defs { display: block; } .inf2 .defs dl { display: grid; } .inf2 .kpi, .inf2 .person { background: #fff; } }
 
@@ -1716,7 +1767,9 @@ window.startApp = () => {
       .filter((o) => activo(o.eq) || activo(o.pr) || o.liq || o.req);
     const totDone = liqs.reduce((t, l) => t + l.st.done, 0), totP = liqs.reduce((t, l) => t + l.st.total, 0), totPts = liqs.reduce((t, l) => t + l.st.pts, 0);
     const cons = { eq: m, pr: pers[2].m, liqPct: totP ? Math.round(totPts / totP * 100) : null, liqPctC: totP ? Math.round(totDone / totP * 100) : null, liqDone: totDone, liqTotal: totP, req: Object.values(req).reduce((t, n) => t + n, 0) };
-    return { R, P, hist, m, mp, pers, liqs, proy, cons, req, aprob: hs.filter((h) => h.accion === "aprobar").length, devol: hs.filter((h) => h.accion === "devolver").length, enviadas: hs.filter((h) => h.accion === "revision").length, aten: atencion() };
+    // Cumplimiento por persona en los mismos periodos (línea del desempeño del equipo)
+    const histP = ["p1", "p2", "prof"].map((k) => ({ k, s: hist.map((h) => h.m ? metricas(h.r.a, h.r.b, k).cumplimiento : null) }));
+    return { R, P, hist, histP, m, mp, pers, liqs, proy, cons, req, aprob: hs.filter((h) => h.accion === "aprobar").length, devol: hs.filter((h) => h.accion === "devolver").length, enviadas: hs.filter((h) => h.accion === "revision").length, aten: atencion() };
   }
   function tablaProyectos(D) {
     const pct = (v) => v == null ? "—" : v + "%";
@@ -1735,13 +1788,134 @@ window.startApp = () => {
         el("tbody", null, filas.length ? filas : el("tr", null, el("td", { colspan: "9", class: "muted", text: "Sin actividad en el periodo." }))),
         el("tfoot", null, el("tr", null, el("td", { text: "Consolidado" }), ...celdas(C.eq, C.pr, C.liqPct == null ? "—" : C.liqPct + "% · " + C.liqPctC + "%", C.req))))));
   }
+  // ---------- informe gráfico ----------
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, a, txt) { const n = document.createElementNS(SVGNS, tag); for (const k in a) n.setAttribute(k, a[k]); if (txt != null) n.textContent = txt; return n; }
+  // Anillo doble: exterior = gestión, interior = cerrado
+  function anilloLiq(g, k) {
+    const s = svgEl("svg", { viewBox: "0 0 100 100", class: "ixring", role: "img", "aria-label": "Gestión " + g + "%, cerrado " + k + "%" });
+    [[44, 9, g, 1], [33, 7, k, .55]].forEach(([r, w, v, op]) => {
+      const L = 2 * Math.PI * r;
+      s.append(svgEl("circle", { cx: 50, cy: 50, r, "stroke-width": w, stroke: "var(--card)" }));
+      const c = svgEl("circle", { cx: 50, cy: 50, r, "stroke-width": w, stroke: "var(--c)", opacity: op, "data-ixl": L, "data-ixv": v });
+      c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - v / 100); s.append(c);
+    });
+    s.append(svgEl("text", { x: 50, y: 53, "data-ixn": g, "data-ixf": "%" }, g + "%"), svgEl("text", { x: 50, y: 67, class: "sub" }, k + "% cerrado"));
+    return s;
+  }
+  // Semáforo: lo entregado contra lo planeado a hoy en la curva S
+  function semaforoLiq(c, st) {
+    const pu = puntosCurva(liqItems(c.id).filter((x) => x.n === "p" && !x.oculto)), t0 = todayISO();
+    if (!pu.length) return { cls: "na", tx: "sin plazos" };
+    const dif = st.pctEP - Math.round(pu.filter((u) => u.pl <= t0).length / pu.length * 100);
+    return dif >= 0 ? { cls: "ok", tx: "Al día" } : { cls: dif > -10 ? "at" : "cr", tx: dif + " pts" };
+  }
+  const recorta = (s, n) => (s || "").length > n ? s.slice(0, n - 1) + "…" : s || "";
+  function tarjetasLiq(D, totalReq) {
+    const t0 = todayISO();
+    return el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Avance de liquidación por contrato" }), el("span", { class: "muted", text: "anillo: gestión · interior: cerrado · semáforo contra la curva S" })),
+      D.liqs.length ? el("div", { class: "lqc" }, D.liqs.slice().sort((x, y) => y.pct - x.pct).map((o) => {
+        const c = o.c, st = o.st, sm = semaforoLiq(c, st);
+        const its = liqItems(c.id).filter((x) => !x.oculto && (x.n === "p" || x.n === "e") && !entregado(x.s) && x.pl);
+        const venc = its.filter((x) => x.pl < t0).length, prox = its.filter((x) => x.pl >= t0).sort((a, b) => a.pl.localeCompare(b.pl)).slice(0, 3);
+        const serie = ((S.liqmod[c.id + "__" + CURVA] || {}).serie) || {}, ds = Object.keys(serie).sort().slice(-30);
+        let sp = null;
+        if (ds.length > 1) { sp = sparkline(ds.map((d) => serie[d][0]), (v) => v + "%", ds.map(fmtD)); sp.querySelectorAll("[stroke],[fill]").forEach((n) => { ["stroke", "fill"].forEach((a) => { if (n.getAttribute(a) === "var(--accent)") n.setAttribute(a, "var(--c)"); }); }); }
+        return el("div", { class: "lqc-c", style: colorVars(c.color), title: c.nombre + ": gestión " + st.pct + "% · cerrado " + st.pctC + "% (" + st.done + " de " + st.total + " principales)\n" + PESO_TXT },
+          el("div", { class: "lqc-h" }, el("div", { style: "min-width:0" }, el("span", { class: "pdot" }), el("b", { text: c.nombre }), el("br"), el("small", { class: "muted", text: c.codigo })), el("span", { class: "chip " + sm.cls, title: "Entregado contra lo planeado a hoy en la curva S" }, sm.tx)),
+          el("div", { class: "lqc-b" }, anilloLiq(st.pct, st.pctC),
+            el("div", { class: "lqc-v" }, venc ? el("span", { class: "down", text: venc + (venc === 1 ? " plazo vencido" : " plazos vencidos") }) : null,
+              prox.length ? [el("span", { class: "muted", text: "Próximos:" }), ...prox.map((x) => el("span", { title: x.q }, el("b", { text: fmtD(x.pl) }), " · " + recorta(x.q, 26)))] : el("span", { class: "muted", text: "Sin plazos próximos" }))),
+          sp);
+      })) : el("p", { class: "muted", text: "No hay contratos en liquidación con lista de chequeo." }),
+      el("span", { class: "muted", text: totalReq ? "En el periodo se cerraron " + totalReq + (totalReq === 1 ? " requisito" : " requisitos") + ": " + Object.entries(D.req).map(([id, n]) => (S.contracts.find((c) => c.id === id) || { nombre: "otro" }).nombre + " " + n).join(", ") + "." : "En el periodo no se registraron requisitos cerrados." }));
+  }
+  // Mapa de los FOIN: una fila por FOIN, una columna por etapa, con el color de su estado
+  const EST_CORTO = { "EN PROCESO": "EP", "RADICADO A INT": "INT", "APROBADO POR INT": "A·INT", "RADICADO A IDU": "IDU", "RADICADO A LA ESP": "ESP", "APROBADO POR LA ESP": "✓ ESP", "APROBADO POR IDU": "✓ IDU" };
+  function mapaFoin(D) {
+    const grupos = D.liqs.map((o) => ({ c: o.c, fs: liqItems(o.c.id).filter((x) => x.etapas && !x.oculto) })).filter((g) => g.fs.length);
+    if (!grupos.length) return null;
+    const cols = [[(k) => k === 7, "07"], [(k) => k === 7.5, "Anexos"], [(k) => k === 8, "08"], [(k) => k === 9, "09"], [(k) => k === 10, "10"]];
+    if (grupos.some((g) => g.fs.some((x) => x.etapas.some((y) => !cols.some(([f]) => f(y.k)))))) cols.push([(k) => ![7, 7.5, 8, 9, 10].includes(k), "Otras"]);
+    const celda = (ys, cur) => {
+      if (!ys.length) return el("td", { class: "fc na", text: "—" });
+      const y = ys.slice().sort((a, b) => (PESO[a.s] || 0) - (PESO[b.s] || 0))[0], esCur = cur && ys.includes(cur);
+      return el("td", { class: "fc" + (esCur ? " cur" : ""), style: "--e:" + (EST_C[y.s] || "#64748b"), title: ys.map((z) => z.q + ": " + (EST_L[z.s] || z.s) + (z.pl ? " · plazo " + fmtD(z.pl) : "")).join("\n") + (esCur ? "\nEtapa en curso" : ""), text: (EST_CORTO[y.s] || "?") + (ys.length > 1 ? " ×" + ys.length : "") });
+    };
+    const filas = [];
+    grupos.forEach((g) => {
+      filas.push(el("tr", { class: "fgrp", style: colorVars(g.c.color) }, el("td", { colspan: String(cols.length + 2) }, el("span", { class: "pdot" }), g.c.nombre + " ", el("small", { class: "muted", text: g.c.codigo }))));
+      g.fs.forEach((x) => { const F = foinEtapas(x), av = Math.round(x.foinAv * 100);
+        filas.push(el("tr", null, el("td", { text: x.q }), ...cols.map(([f]) => celda(x.etapas.filter((y) => f(y.k)), F.act)),
+          el("td", { class: "fav" }, el("span", { "data-ixn": av, "data-ixf": "%", text: av + "%" }), el("div", { class: "mbar" }, el("i", { "data-ixw": av, style: "width:" + av + "%" }))))); });
+    });
+    return el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Mapa de los FOIN" }), el("span", { class: "muted", text: "estado de cada etapa · borde = etapa en curso (la primera sin aprobar)" })),
+      el("div", { class: "fwrap" }, el("table", { class: "fmap" }, el("thead", null, el("tr", null, el("th", { text: "FOIN" }), ...cols.map(([, t]) => el("th", { text: t })), el("th", { text: "Avance" }))), el("tbody", null, filas))),
+      el("div", { class: "fleg" }, EST.map((e) => el("span", null, el("i", { style: "background:" + EST_C[e] }), EST_L[e])), el("span", null, el("i", { style: "border:1px dashed var(--line)" }), "No tiene esa etapa")));
+  }
+  // Dona por persona: a tiempo (color de la persona), tarde y abiertas
+  const COLOR_P = { p1: "var(--ix-co)", p2: "var(--ix-in)", prof: "var(--ix-pr)" };
+  function donaPersona(mm, col, ini) {
+    const s = svgEl("svg", { viewBox: "0 0 100 100", class: "donut", role: "img", "aria-label": mm.aTiempo + " a tiempo, " + mm.tarde + " tarde, " + mm.abiertas + " abiertas" });
+    const tot = mm.aTiempo + mm.tarde + mm.abiertas, r = 38, L = 2 * Math.PI * r;
+    s.append(svgEl("circle", { cx: 50, cy: 50, r, stroke: "var(--card)" }));
+    let acc = 0;
+    if (tot) [[mm.aTiempo, col], [mm.tarde, "var(--warn)"]].forEach(([v, c]) => { if (!v) return; const len = L * v / tot, ci = svgEl("circle", { cx: 50, cy: 50, r, stroke: c, class: "seg", "data-ixsl": len, "data-ixlc": L }); ci.style.strokeDasharray = len + " " + L; ci.style.strokeDashoffset = -L * acc / tot; s.append(ci); acc += v; });
+    const t = svgEl("text", { x: 50, y: 58, class: "ini", fill: col }, ini); s.append(t);
+    return s;
+  }
+  function lineaEquipo(D) {
+    const W = 900, H = 170, L0 = 44, R0 = 886, T0 = 16, B0 = 140, n = D.hist.length;
+    const X = (i) => L0 + (R0 - L0) * i / Math.max(1, n - 1), Y = (v) => B0 - (B0 - T0) * v / 100;
+    const s = svgEl("svg", { viewBox: "0 0 " + W + " " + H, class: "trendp", role: "img", "aria-label": "Cumplimiento a tiempo por persona en los últimos periodos" });
+    [0, 50, 100].forEach((v) => { s.append(svgEl("line", { x1: L0, x2: R0, y1: Y(v), y2: Y(v), stroke: "var(--line)" }), svgEl("text", { x: L0 - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }, v + "%")); });
+    D.hist.forEach((h, i) => s.append(svgEl("text", { x: X(i), y: H - 8, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle", "font-size": 11, fill: "var(--muted)" }, h.r.corto)));
+    D.histP.forEach((p) => {
+      const pts = p.s.map((v, i) => [v, i]).filter(([v]) => v != null); if (!pts.length) return;
+      const col = COLOR_P[p.k];
+      if (pts.length > 1) s.append(svgEl("path", { d: "M" + pts.map(([v, i]) => X(i) + " " + Y(v)).join(" L"), fill: "none", stroke: col, "stroke-width": p.k === "prof" ? 2 : 3, "stroke-linejoin": "round", opacity: p.k === "prof" ? .6 : 1, class: "ixdraw" }));
+      pts.forEach(([v, i]) => { const c = svgEl("circle", { cx: X(i), cy: Y(v), r: 3, fill: col }); c.append(svgEl("title", {}, pname(p.k) + " · " + D.hist[i].r.corto + ": " + v + "%")); s.append(c); });
+      const [lv, li] = pts[pts.length - 1]; s.append(svgEl("circle", { cx: X(li), cy: Y(lv), r: 6, fill: col, class: "ixrun" }));
+    });
+    return s;
+  }
+  // Animaciones al abrir el informe o cambiar de periodo (no en cada refresco de datos)
+  function animarInf(box) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dur = 1100, t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
+    const nums = [...box.querySelectorAll("[data-ixn]")].map((n) => ({ n, to: +n.dataset.ixn, f: n.dataset.ixf || "", fin: n.textContent }));
+    const fmtNum = (v, f) => f === "%" ? Math.round(v) + "%" : f === "h" ? String(Math.round(v * 10) / 10).replace(".", ",") + " h" : String(Math.round(v));
+    const rings = [...box.querySelectorAll("[data-ixl]")], segs = [...box.querySelectorAll("[data-ixsl]")], bars = [...box.querySelectorAll("[data-ixw]")];
+    const lines = [...box.querySelectorAll(".ixdraw, .kpi .spark polyline, .lqc-c .spark polyline")].map((l) => { const L = l.getTotalLength(); l.style.strokeDasharray = L; l.style.strokeDashoffset = L; return { l, L }; });
+    const runs = [...box.querySelectorAll(".ixrun")].map((r) => { const p = r.previousElementSibling && r.parentNode.querySelectorAll(".ixdraw"); return { r, cx: r.getAttribute("cx"), cy: r.getAttribute("cy"), ln: [...(p || [])].find((l) => l.getAttribute("stroke") === r.getAttribute("fill")) }; });
+    box.querySelectorAll(".fmap tbody tr").forEach((tr, ri) => tr.querySelectorAll("td.fc").forEach((c, ci) => { const d = ri * 70 + ci * 90; c.style.animationDelay = c.classList.contains("cur") ? d + "ms, " + (d + 900) + "ms" : d + "ms"; c.classList.add("wave"); }));
+    box.querySelectorAll(".donut .ini").forEach((t) => t.classList.add("bota"));
+    setTimeout(() => box.querySelectorAll(".person[data-pct='100']").forEach((tp) => {
+      const dn = tp.querySelector(".donut"); if (!dn) return; const cx = dn.offsetLeft + dn.offsetWidth / 2, cy = dn.offsetTop + dn.offsetHeight / 2;
+      for (let i = 0; i < 22; i++) { const sp = document.createElement("span"), a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 45;
+        sp.className = "chispa"; sp.style.left = (cx - 3) + "px"; sp.style.top = (cy - 3) + "px"; sp.style.background = i % 3 ? tp.style.getPropertyValue("--pc") : "var(--warn)";
+        sp.style.setProperty("--dx", Math.cos(a) * r + "px"); sp.style.setProperty("--dy", Math.sin(a) * r + "px"); sp.style.animationDelay = Math.random() * 150 + "ms";
+        tp.append(sp); setTimeout(() => sp.remove(), 1400); }
+    }), dur + 150);
+    function frame(now) {
+      const k = Math.min(1, (now - t0) / dur), e = ease(k);
+      nums.forEach((o) => { o.n.textContent = k < 1 ? fmtNum(o.to * e, o.f) : o.fin; });
+      rings.forEach((c) => { c.style.strokeDashoffset = c.dataset.ixl * (1 - (+c.dataset.ixv / 100) * e); });
+      segs.forEach((c) => { c.style.strokeDasharray = (c.dataset.ixsl * e) + " " + c.dataset.ixlc; });
+      bars.forEach((b) => { b.style.width = (+b.dataset.ixw * e) + "%"; });
+      lines.forEach((o) => { o.l.style.strokeDashoffset = o.L * (1 - e); });
+      runs.forEach((o) => { if (!o.ln) return; const p = o.ln.getPointAtLength(o.ln.getTotalLength() * e); o.r.setAttribute("cx", k < 1 ? p.x : o.cx); o.r.setAttribute("cy", k < 1 ? p.y : o.cy); });
+      if (k < 1) requestAnimationFrame(frame); else lines.forEach((o) => { o.l.style.strokeDasharray = ""; o.l.style.strokeDashoffset = ""; });
+    }
+    requestAnimationFrame(frame);
+  }
   function renderInformes() {
     const box = $("v-informes"); if (!S.isOwner) { box.replaceChildren(); return; }
     if (!S.loaded) { box.replaceChildren(el("div", { class: "empty", text: "Cargando…" })); return; }
     const D = datosInforme(), u = INF.modo === "mes" ? "mes" : "semana", P = D.P.corto;
     const delta = (v, pv, good, unidad) => { if (v == null || pv == null) return el("span", { class: "muted", text: "sin dato del periodo anterior" }); const d = Math.round((v - pv) * 10) / 10; const b = good === "up" ? d > 0 : good === "down" ? d < 0 : null; return el("span", null, el("span", { class: b === true ? "up" : b === false ? "down" : "", text: (d > 0 ? "▲ " : d < 0 ? "▼ " : "= ") + String(Math.abs(d)).replace(".", ",") + (unidad || "") }), " vs. " + P); };
     const etiquetas = D.hist.map((h) => h.r.corto);
-    const kpi = (lbl, val, fmt, deltaEl, serie, sub) => el("div", { class: "kpi" }, el("span", { class: "lbl", text: lbl }), el("span", { class: "v", text: val == null ? "—" : fmt(val) }), el("span", { class: "d" }, deltaEl, sub ? " · " + sub : ""), sparkline(serie, fmt, etiquetas), el("span", { class: "muted", style: "font-size:10.5px", text: INF.modo === "mes" ? "Últimos 6 meses" : "Últimas 8 semanas" }));
+    const kpi = (lbl, val, fmt, deltaEl, serie, sub) => el("div", { class: "kpi" }, el("span", { class: "lbl", text: lbl }), el("span", { class: "v", "data-ixn": val == null ? null : String(val), "data-ixf": fmt === fmtPct ? "%" : fmt === fmtH ? "h" : "", text: val == null ? "—" : fmt(val) }), el("span", { class: "d" }, deltaEl, sub ? " · " + sub : ""), sparkline(serie, fmt, etiquetas), el("span", { class: "muted", style: "font-size:10.5px", text: INF.modo === "mes" ? "Últimos 6 meses" : "Últimas 8 semanas" }));
     const fmtPct = (v) => v + "%", fmtN = (v) => String(v), fmtH = (v) => String(v).replace(".", ",") + " h";
     const m = D.m, mp = D.mp;
     const totalReq = Object.values(D.req).reduce((s2, n) => s2 + n, 0);
@@ -1751,13 +1925,16 @@ window.startApp = () => {
     frases.push((m.cerradas === 1 ? "Se cerró 1 tarea" : "Se cerraron " + m.cerradas + " tareas") + " y " + (totalReq === 1 ? "1 requisito" : totalReq + " requisitos") + " de liquidación; " + (m.vencidas === 1 ? "queda 1 tarea vencida abierta." : "quedan " + m.vencidas + " tareas vencidas abiertas."));
     const pr = D.cons.pr; if (pr.conFecha || pr.vencidas) frases.push("Profesionales: " + (pr.cumplimiento == null ? "sin tareas vencidas en el periodo" : pr.cumplimiento + "% a tiempo") + (pr.vencidas ? " y " + (pr.vencidas === 1 ? "1 tarea vencida abierta" : pr.vencidas + " tareas vencidas abiertas") : "") + " (no cuenta en los indicadores del equipo).");
     const urg = D.aten.find((x) => x.cls === "cr"); if (urg) frases.push("Lo urgente: " + urg.txt + " (" + urg.det + ").");
-    const persona = (p) => { const mm = p.m, tot = mm.aTiempo + mm.tarde + mm.abiertas;
-      return el("div", { class: "person" },
-        el("div", { class: "person-h" }, el("span", { class: "av", style: "--c:" + (p.k === "p1" ? "var(--p1)" : p.k === "p2" ? "var(--p2)" : "#a78bfa") }, badgeText(p.k)), el("div", null, el("b", { text: pname(p.k) + (p.k === "prof" ? " · responden ellos" : "") }), el("div", { class: "muted", text: mm.conFecha + (mm.conFecha === 1 ? " tarea" : " tareas") + " con fecha en el periodo" + (p.k === "prof" ? " · no afecta los indicadores del equipo" : "") }))),
-        el("div", { title: mm.aTiempo + " a tiempo, " + mm.tarde + " tarde, " + mm.abiertas + " abiertas" }, el("div", { class: "stack" }, tot ? [el("span", { class: "st-ok", style: "flex:" + mm.aTiempo }), el("span", { class: "st-late", style: "flex:" + mm.tarde }), el("span", { class: "st-open", style: "flex:" + mm.abiertas })] : el("span", { class: "st-open", style: "flex:1" })),
-          el("div", { class: "muted", style: "margin-top:4px", text: mm.aTiempo + " a tiempo · " + mm.tarde + " tarde · " + mm.abiertas + " abiertas" })),
+    const persona = (p) => { const mm = p.m, col = COLOR_P[p.k];
+      return el("div", { class: "person", "data-pct": mm.cumplimiento == null ? "" : String(mm.cumplimiento), style: "--pc:" + col },
+        el("div", { class: "pdon" }, donaPersona(mm, col, badgeText(p.k)),
+          el("div", { style: "min-width:0" }, el("b", { text: pname(p.k) + (p.k === "prof" ? " · responden ellos" : "") }),
+            el("div", null, el("span", { class: "big", style: "color:" + col, "data-ixn": mm.cumplimiento == null ? null : String(mm.cumplimiento), "data-ixf": "%", text: mm.cumplimiento == null ? "—" : mm.cumplimiento + "%" }), el("span", { class: "muted", text: " cumplimiento " }),
+              mm.cumplimiento != null && p.mp.cumplimiento != null ? el("span", { class: mm.cumplimiento >= p.mp.cumplimiento ? "up" : "down", text: (mm.cumplimiento >= p.mp.cumplimiento ? "▲ " : "▼ ") + Math.abs(mm.cumplimiento - p.mp.cumplimiento) }) : null),
+            el("div", { class: "muted", text: mm.aTiempo + " a tiempo · " + mm.tarde + " tarde · " + mm.abiertas + " abiertas" }),
+            el("div", { class: "muted", text: mm.conFecha + (mm.conFecha === 1 ? " tarea" : " tareas") + " con fecha en el periodo" + (p.k === "prof" ? " · no afecta los indicadores del equipo" : "") }))),
         el("div", { class: "facts" },
-          el("div", { class: "fact" }, el("b", { text: mm.cumplimiento == null ? "—" : mm.cumplimiento + "%" }), el("span", null, "cumplimiento ", mm.cumplimiento != null && p.mp.cumplimiento != null ? el("span", { class: mm.cumplimiento >= p.mp.cumplimiento ? "up" : "down", text: (mm.cumplimiento >= p.mp.cumplimiento ? "▲ " : "▼ ") + Math.abs(mm.cumplimiento - p.mp.cumplimiento) }) : null)),
+          el("div", { class: "fact" }, el("b", { "data-ixn": String(mm.cerradas), text: String(mm.cerradas) }), el("span", { text: "cerradas en el periodo" })),
           p.k === "p1" ? el("div", { class: "fact" }, el("b", { text: String(D.aprob) }), el("span", { text: "revisiones aprobadas" })) : p.k === "p2" ? el("div", { class: "fact" }, el("b", { text: String(D.devol) }), el("span", { text: "devueltas para corregir · " + D.enviadas + " enviadas" })) : el("div", { class: "fact" }, el("b", { class: mm.vencidas ? "down" : "", text: String(mm.vencidas) }), el("span", { text: "vencidas abiertas" })),
           el("div", { class: "fact" }, el("b", { text: fmtH(mm.horas) }), el("span", { text: "en " + mm.reuniones + (mm.reuniones === 1 ? " reunión" : " reuniones") }))));
     };
@@ -1775,15 +1952,15 @@ window.startApp = () => {
           kpi("Tareas cerradas", m.cerradas, fmtN, delta(m.cerradas, mp.cerradas, "up"), D.hist.map((h) => h.m && h.m.cerradas)),
           kpi("Vencidas abiertas", m.vencidas, fmtN, delta(m.vencidas, mp.vencidas, "down"), D.hist.map((h) => h.m && h.m.vencidas)),
           kpi("Horas en reuniones", m.horas, fmtH, delta(m.horas, mp.horas, "flat", " h"), D.hist.map((h) => h.m && h.m.horas), m.reuniones + (m.reuniones === 1 ? " reunión" : " reuniones"))),
-        el("div", { class: "two" },
-          el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Avance de liquidación por contrato" }), el("span", { class: "muted", text: "gestión · cerrado (barra sólida)" })),
-            el("div", null, D.liqs.sort((x, y) => y.pct - x.pct).map((o) => el("div", { class: "hbar", style: colorVars(o.c.color), title: o.c.nombre + ": gestión " + o.pct + "% · cerrado " + o.st.pctC + "% (" + o.st.done + " de " + o.st.total + " principales)\n" + PESO_TXT }, el("span", { class: "tx", text: o.c.nombre }), el("span", { class: "track" }, el("span", { class: "fill", style: "width:" + o.pct + "%" }), el("span", { class: "fill ce", style: "width:" + o.st.pctC + "%" })), el("span", { class: "n" }, o.pct + "% ", el("small", { text: "· " + o.st.pctC + "%" }))))),
-            el("span", { class: "muted", text: totalReq ? "En el periodo se cerraron " + totalReq + (totalReq === 1 ? " requisito" : " requisitos") + ": " + Object.entries(D.req).map(([id, n]) => (S.contracts.find((c) => c.id === id) || { nombre: "otro" }).nombre + " " + n).join(", ") + "." : "En el periodo no se registraron requisitos cerrados." })),
-          el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Requiere atención" }), el("span", { class: "muted", text: "a hoy · próximos 5 días hábiles" })),
-            D.aten.length ? el("ul", { class: "att" }, D.aten.map((x) => el("li", null, el("span", { class: "chip " + x.cls }, el("i", { text: x.ic }), x.et), el("span", null, el("b", { text: x.txt }), el("br"), el("span", { class: "muted", text: x.det }))))) : el("p", { class: "muted", text: "Nada vencido ni con plazo en los próximos 5 días hábiles." }))),
-        tablaProyectos(D),
-        el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Desempeño del equipo" }), el("div", { class: "legend" }, el("span", null, el("span", { class: "sw2 st-ok" }), "A tiempo"), el("span", null, el("span", { class: "sw2 st-late" }), "Tarde"), el("span", null, el("span", { class: "sw2 st-open" }), "Abiertas"))),
-          el("div", { class: "team" }, D.pers.map(persona))),
+        tarjetasLiq(D, totalReq),
+        mapaFoin(D),
+        el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Requiere atención" }), el("span", { class: "muted", text: "a hoy · próximos 5 días hábiles" })),
+          D.aten.length ? el("ul", { class: "att" }, D.aten.map((x) => el("li", null, el("span", { class: "chip " + x.cls }, el("i", { text: x.ic }), x.et), el("span", null, el("b", { text: x.txt }), el("br"), el("span", { class: "muted", text: x.det }))))) : el("p", { class: "muted", text: "Nada vencido ni con plazo en los próximos 5 días hábiles." })),
+        el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Desempeño del equipo" }), el("div", { class: "legend" }, el("span", null, el("span", { class: "sw2", style: "background:var(--ix-co)" }), "Coordinador"), el("span", null, el("span", { class: "sw2", style: "background:var(--ix-in)" }), "Ingeniera"), el("span", null, el("span", { class: "sw2", style: "background:var(--warn)" }), "Tarde"), el("span", null, el("span", { class: "sw2 st-open" }), "Abiertas"))),
+          el("div", { class: "team" }, D.pers.map(persona)),
+          lineaEquipo(D),
+          el("div", { class: "tleg" }, ["p1", "p2", "prof"].map((k) => el("span", null, el("i", { style: "background:" + COLOR_P[k] }), pname(k))), el("span", { text: "· cumplimiento a tiempo, " + (INF.modo === "mes" ? "últimos 6 meses" : "últimas 8 semanas") }))),
+        el("details", { class: "tdet" }, el("summary", { text: "Tabla detallada por proyecto (equipo, profesionales y liquidación)" }), tablaProyectos(D)),
         el("details", { class: "defs" }, el("summary", { text: "Cómo se calcula cada indicador" }), el("dl", null,
           el("dt", { text: "Cumplimiento a tiempo" }), el("dd", { text: "De las tareas cuya fecha límite cae en el periodo y ya pasó, el porcentaje entregado a más tardar ese día. Entregado = cerrada, o enviada a revisión si es de la ingeniera. Las repetitivas cuentan una vez por fecha." }),
           el("dt", { text: "Tareas cerradas" }), el("dd", { text: "Tareas cerradas o aprobadas dentro del periodo, sin importar su fecha límite." }),
@@ -1796,6 +1973,8 @@ window.startApp = () => {
           el("dt", { text: "Requisitos cerrados en el periodo" }), el("dd", { text: "Cambios a «Aprobado por IDU» o «Aprobado por la ESP» registrados en el historial dentro del periodo; cada requisito cuenta una vez." }),
           el("dt", { text: "Revisiones" }), el("dd", { text: "Aprobaciones, devoluciones y envíos a revisión registrados en el historial dentro del periodo." }))),
         el("div", { class: "foot" }, el("span", { text: "Generado desde la Agenda de liquidaciones · solo visible para el coordinador" }), el("span", { text: "Incluye todos los contratos y personas, sin importar los filtros de la barra lateral" })))));
+    const kA = INF.modo + D.R.a;
+    if (INF.anim || kA !== INF.animK) { INF.anim = false; INF.animK = kA; requestAnimationFrame(() => animarInf(box)); }
   }
   async function exportInforme(D) {
     const r = (x) => String(x).replace(".", ",");
@@ -1986,6 +2165,7 @@ window.startApp = () => {
     if (v === "informes" && !S.isOwner) v = "agenda";
     if (v === "correo" && !puedeCorreo()) v = "agenda";
     if (v === "resumen" && !S.isOwner) v = "agenda";
+    if (v === "informes" && S.view !== "informes") INF.anim = true; // al entrar a Informes se repiten las animaciones
     document.body.classList.remove("drawer"); S.view = v; S.miniMonth = null; render(); }
   function shift(dir) { const c = S.cursor; S.cursor = S.view === "mes" ? new Date(c.getFullYear(), c.getMonth() + dir, 1) : addDays(c, (S.view === "agenda" ? 1 : 7) * dir); S.miniMonth = null; render(); }
   document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
@@ -3315,7 +3495,7 @@ window.startApp = () => {
   // ---------- extras de la versión web: sesión y accesos ----------
   function extras() {
     const foot = document.querySelector(".side-foot"); if (!foot) return;
-    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 01/12 15:15";
+    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 01/12 16:22";
     const bell = document.createElement("button"); bell.type = "button"; bell.className = "btn"; bell.id = "btn-push"; bell.textContent = "🔔 Activar recordatorios"; bell.onclick = activarRecordatorios;
     foot.prepend(bell); estadoRecordatorios();
     const pw = document.createElement("button"); pw.type = "button"; pw.className = "btn"; pw.textContent = "Mi contraseña"; pw.onclick = () => { $("pass-err").hidden = true; $("pass-1").value = ""; $("pass-2").value = ""; $("dlg-pass").showModal(); };
