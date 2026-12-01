@@ -347,8 +347,16 @@ dialog { overflow: auto; }
 .inf2 .mbar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .inf2 .fleg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted); }
 .inf2 .fleg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-.inf2 .fmap td.wave { animation: ixOnda .5s cubic-bezier(.3,1.5,.5,1) both; }
-.inf2 .fmap td.cur.wave { animation: ixOnda .5s cubic-bezier(.3,1.5,.5,1) both, ixPulso 1.2s ease-in-out 3; }
+.inf2 .fmap td.pre { opacity: 0; }
+.inf2 .donut .ini.ixh { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+.inf2 details.fdet > summary { list-style: none; cursor: pointer; }
+.inf2 details.fdet > summary::-webkit-details-marker { display: none; }
+.inf2 details.fdet > summary h4::before { content: "▸ "; color: var(--accent); }
+.inf2 details.fdet[open] > summary h4::before { content: "▾ "; }
+.inf2 details.fdet[open] { gap: 10px; }
+.inf2 .fdet .lq-views .pdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.inf2 .fmap td.wave { animation: ixOnda .8s cubic-bezier(.3,1.5,.5,1) both; }
+.inf2 .fmap td.cur.wave { animation: ixOnda .8s cubic-bezier(.3,1.5,.5,1) both, ixPulso 1.4s ease-in-out 3; }
 @keyframes ixOnda { from { transform: scale(.4) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ixPulso { 50% { transform: scale(1.08); box-shadow: 0 0 0 2px var(--ink), 0 0 18px 4px color-mix(in srgb, var(--accent) 65%, transparent); } }
 .inf2 .person { position: relative; }
@@ -357,10 +365,10 @@ dialog { overflow: auto; }
 .inf2 .donut circle { stroke-width: 12; }
 .inf2 .donut .seg { stroke-linecap: round; }
 .inf2 .donut text { font: 800 21px var(--f); text-anchor: middle; }
-.inf2 .donut .ini.bota { animation: ixRebote .7s cubic-bezier(.3,1.8,.5,1) .8s both; transform-box: fill-box; transform-origin: center; }
+.inf2 .donut .ini.bota { animation: ixRebote .9s cubic-bezier(.3,1.8,.5,1) 1.2s both; transform-box: fill-box; transform-origin: center; }
 @keyframes ixRebote { from { transform: scale(0); } to { transform: scale(1); } }
 .inf2 .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.inf2 .chispa { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; animation: ixChispa 1s ease-out forwards; }
+.inf2 .chispa { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; animation: ixChispa 1.3s ease-out forwards; }
 @keyframes ixChispa { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
 .inf2 .trendp { width: 100%; height: auto; display: block; }
 .inf2 .tleg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
@@ -1814,7 +1822,7 @@ window.startApp = () => {
   function tarjetasLiq(D, totalReq) {
     const t0 = todayISO();
     return el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Avance de liquidación por contrato" }), el("span", { class: "muted", text: "anillo: gestión · interior: cerrado · semáforo contra la curva S" })),
-      D.liqs.length ? el("div", { class: "lqc" }, D.liqs.slice().sort((x, y) => y.pct - x.pct).map((o) => {
+      D.liqs.length ? el("div", { class: "lqc ixa", "data-ixk": "liq" }, D.liqs.slice().sort((x, y) => y.pct - x.pct).map((o) => {
         const c = o.c, st = o.st, sm = semaforoLiq(c, st);
         const its = liqItems(c.id).filter((x) => !x.oculto && (x.n === "p" || x.n === "e") && !entregado(x.s) && x.pl);
         const venc = its.filter((x) => x.pl < t0).length, prox = its.filter((x) => x.pl >= t0).sort((a, b) => a.pl.localeCompare(b.pl)).slice(0, 3);
@@ -1832,26 +1840,32 @@ window.startApp = () => {
   }
   // Mapa de los FOIN: una fila por FOIN, una columna por etapa, con el color de su estado
   const EST_CORTO = { "EN PROCESO": "EP", "RADICADO A INT": "INT", "APROBADO POR INT": "A·INT", "RADICADO A IDU": "IDU", "RADICADO A LA ESP": "ESP", "APROBADO POR LA ESP": "✓ ESP", "APROBADO POR IDU": "✓ IDU" };
+  // Plegado por defecto; una pestaña por contrato
   function mapaFoin(D) {
     const grupos = D.liqs.map((o) => ({ c: o.c, fs: liqItems(o.c.id).filter((x) => x.etapas && !x.oculto) })).filter((g) => g.fs.length);
     if (!grupos.length) return null;
+    if (!grupos.some((g) => g.c.id === INF.foinTab)) INF.foinTab = grupos[0].c.id;
+    const cuerpo = el("div", { class: "ixa ixfoin", "data-ixk": "foin" }, tablaFoin(grupos.find((g) => g.c.id === INF.foinTab)));
+    const tabs = el("div", { class: "lq-views", role: "group", "aria-label": "Contrato" }, grupos.map((g) => el("button", { type: "button", "aria-pressed": String(g.c.id === INF.foinTab), style: colorVars(g.c.color), onclick: (e) => {
+      INF.foinTab = g.c.id; tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+      cuerpo.replaceChildren(tablaFoin(g)); if (INF.ixPend) INF.ixPend.delete("foin"); animarUnidad(cuerpo, true); } }, el("span", { class: "pdot" }), g.c.nombre + " (" + g.fs.length + ")")));
+    return el("details", { class: "sec fdet", open: INF.foinOpen, ontoggle: (e) => { const antes = !!INF.foinOpen; INF.foinOpen = e.currentTarget.open; if (INF.foinOpen && !antes) { if (INF.ixPend) INF.ixPend.delete("foin"); animarUnidad(cuerpo, true); } } },
+      el("summary", { class: "sec-h" }, el("h4", { text: "Mapa de los FOIN" }), el("span", { class: "muted", text: grupos.reduce((t, g) => t + g.fs.length, 0) + " FOIN en " + grupos.length + (grupos.length === 1 ? " contrato" : " contratos") + " · toca para " + (INF.foinOpen ? "plegar" : "desplegar") })),
+      tabs, el("span", { class: "muted", style: "font-size:11.5px", text: "Estado de cada etapa · borde = etapa en curso (la primera sin aprobar)" }), cuerpo,
+      el("div", { class: "fleg" }, EST.map((e) => el("span", null, el("i", { style: "background:" + EST_C[e] }), EST_L[e])), el("span", null, el("i", { style: "border:1px dashed var(--line)" }), "No tiene esa etapa")));
+  }
+  function tablaFoin(g) {
     const cols = [[(k) => k === 7, "07"], [(k) => k === 7.5, "Anexos"], [(k) => k === 8, "08"], [(k) => k === 9, "09"], [(k) => k === 10, "10"]];
-    if (grupos.some((g) => g.fs.some((x) => x.etapas.some((y) => !cols.some(([f]) => f(y.k)))))) cols.push([(k) => ![7, 7.5, 8, 9, 10].includes(k), "Otras"]);
+    if (g.fs.some((x) => x.etapas.some((y) => !cols.some(([f]) => f(y.k))))) cols.push([(k) => ![7, 7.5, 8, 9, 10].includes(k), "Otras"]);
     const celda = (ys, cur) => {
       if (!ys.length) return el("td", { class: "fc na", text: "—" });
       const y = ys.slice().sort((a, b) => (PESO[a.s] || 0) - (PESO[b.s] || 0))[0], esCur = cur && ys.includes(cur);
       return el("td", { class: "fc" + (esCur ? " cur" : ""), style: "--e:" + (EST_C[y.s] || "#64748b"), title: ys.map((z) => z.q + ": " + (EST_L[z.s] || z.s) + (z.pl ? " · plazo " + fmtD(z.pl) : "")).join("\n") + (esCur ? "\nEtapa en curso" : ""), text: (EST_CORTO[y.s] || "?") + (ys.length > 1 ? " ×" + ys.length : "") });
     };
-    const filas = [];
-    grupos.forEach((g) => {
-      filas.push(el("tr", { class: "fgrp", style: colorVars(g.c.color) }, el("td", { colspan: String(cols.length + 2) }, el("span", { class: "pdot" }), g.c.nombre + " ", el("small", { class: "muted", text: g.c.codigo }))));
-      g.fs.forEach((x) => { const F = foinEtapas(x), av = Math.round(x.foinAv * 100);
-        filas.push(el("tr", null, el("td", { text: x.q }), ...cols.map(([f]) => celda(x.etapas.filter((y) => f(y.k)), F.act)),
-          el("td", { class: "fav" }, el("span", { "data-ixn": av, "data-ixf": "%", text: av + "%" }), el("div", { class: "mbar" }, el("i", { "data-ixw": av, style: "width:" + av + "%" }))))); });
-    });
-    return el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Mapa de los FOIN" }), el("span", { class: "muted", text: "estado de cada etapa · borde = etapa en curso (la primera sin aprobar)" })),
-      el("div", { class: "fwrap" }, el("table", { class: "fmap" }, el("thead", null, el("tr", null, el("th", { text: "FOIN" }), ...cols.map(([, t]) => el("th", { text: t })), el("th", { text: "Avance" }))), el("tbody", null, filas))),
-      el("div", { class: "fleg" }, EST.map((e) => el("span", null, el("i", { style: "background:" + EST_C[e] }), EST_L[e])), el("span", null, el("i", { style: "border:1px dashed var(--line)" }), "No tiene esa etapa")));
+    const filas = g.fs.map((x) => { const F = foinEtapas(x), av = Math.round(x.foinAv * 100);
+      return el("tr", null, el("td", { text: x.q }), ...cols.map(([f]) => celda(x.etapas.filter((y) => f(y.k)), F.act)),
+        el("td", { class: "fav" }, el("span", { "data-ixn": av, "data-ixf": "%", text: av + "%" }), el("div", { class: "mbar" }, el("i", { "data-ixw": av, style: "width:" + av + "%" })))); });
+    return el("div", { class: "fwrap" }, el("table", { class: "fmap" }, el("thead", null, el("tr", null, el("th", { text: "FOIN · " + g.c.nombre }), ...cols.map(([, t]) => el("th", { text: t })), el("th", { text: "Avance" }))), el("tbody", null, filas)));
   }
   // Dona por persona: a tiempo (color de la persona), tarde y abiertas
   const COLOR_P = { p1: "var(--ix-co)", p2: "var(--ix-in)", prof: "var(--ix-pr)" };
@@ -1879,36 +1893,74 @@ window.startApp = () => {
     });
     return s;
   }
-  // Animaciones al abrir el informe o cambiar de periodo (no en cada refresco de datos)
-  function animarInf(box) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const dur = 1100, t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
-    const nums = [...box.querySelectorAll("[data-ixn]")].map((n) => ({ n, to: +n.dataset.ixn, f: n.dataset.ixf || "", fin: n.textContent }));
-    const fmtNum = (v, f) => f === "%" ? Math.round(v) + "%" : f === "h" ? String(Math.round(v * 10) / 10).replace(".", ",") + " h" : String(Math.round(v));
-    const rings = [...box.querySelectorAll("[data-ixl]")], segs = [...box.querySelectorAll("[data-ixsl]")], bars = [...box.querySelectorAll("[data-ixw]")];
-    const lines = [...box.querySelectorAll(".ixdraw, .kpi .spark polyline, .lqc-c .spark polyline")].map((l) => { const L = l.getTotalLength(); l.style.strokeDasharray = L; l.style.strokeDashoffset = L; return { l, L }; });
-    const runs = [...box.querySelectorAll(".ixrun")].map((r) => { const p = r.previousElementSibling && r.parentNode.querySelectorAll(".ixdraw"); return { r, cx: r.getAttribute("cx"), cy: r.getAttribute("cy"), ln: [...(p || [])].find((l) => l.getAttribute("stroke") === r.getAttribute("fill")) }; });
-    box.querySelectorAll(".fmap tbody tr").forEach((tr, ri) => tr.querySelectorAll("td.fc").forEach((c, ci) => { const d = ri * 70 + ci * 90; c.style.animationDelay = c.classList.contains("cur") ? d + "ms, " + (d + 900) + "ms" : d + "ms"; c.classList.add("wave"); }));
-    box.querySelectorAll(".donut .ini").forEach((t) => t.classList.add("bota"));
-    setTimeout(() => box.querySelectorAll(".person[data-pct='100']").forEach((tp) => {
+  // Animaciones: cada bloque (.ixa) se anima despacio cuando aparece en pantalla, no todo al abrir
+  let ixObs = null;
+  const ixReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ixFmt = (v, f) => f === "%" ? Math.round(v) + "%" : f === "h" ? String(Math.round(v * 10) / 10).replace(".", ",") + " h" : String(Math.round(v));
+  function prepUnidad(u) {
+    u.classList.add("ixpre");
+    u.querySelectorAll("[data-ixn]").forEach((n) => { if (n.dataset.ixfin == null) n.dataset.ixfin = n.textContent; n.textContent = ixFmt(0, n.dataset.ixf || ""); });
+    u.querySelectorAll("[data-ixl]").forEach((c) => { c.style.strokeDashoffset = c.dataset.ixl; });
+    u.querySelectorAll("[data-ixsl]").forEach((c) => { c.style.strokeDasharray = "0 " + c.dataset.ixlc; });
+    u.querySelectorAll("[data-ixw]").forEach((b) => { b.style.width = "0%"; });
+    u.querySelectorAll(".ixdraw, .spark polyline").forEach((l) => { const L = l.getTotalLength(); l.style.strokeDasharray = L; l.style.strokeDashoffset = L; });
+    u.querySelectorAll(".ixrun").forEach((r) => { if (r.dataset.fx == null) { r.dataset.fx = r.getAttribute("cx"); r.dataset.fy = r.getAttribute("cy"); } r.style.opacity = 0; });
+    u.querySelectorAll("td.fc").forEach((c) => { c.classList.remove("wave"); c.classList.add("pre"); });
+    u.querySelectorAll(".donut .ini").forEach((t) => { t.classList.remove("bota"); t.classList.add("ixh"); });
+  }
+  function finUnidad(u) {
+    u.classList.remove("ixpre");
+    u.querySelectorAll("[data-ixn]").forEach((n) => { if (n.dataset.ixfin != null) n.textContent = n.dataset.ixfin; });
+    u.querySelectorAll("[data-ixl]").forEach((c) => { c.style.strokeDashoffset = c.dataset.ixl * (1 - c.dataset.ixv / 100); });
+    u.querySelectorAll("[data-ixsl]").forEach((c) => { c.style.strokeDasharray = c.dataset.ixsl + " " + c.dataset.ixlc; });
+    u.querySelectorAll("[data-ixw]").forEach((b) => { b.style.width = b.dataset.ixw + "%"; });
+    u.querySelectorAll(".ixdraw, .spark polyline").forEach((l) => { l.style.strokeDasharray = ""; l.style.strokeDashoffset = ""; });
+    u.querySelectorAll(".ixrun").forEach((r) => { if (r.dataset.fx != null) { r.setAttribute("cx", r.dataset.fx); r.setAttribute("cy", r.dataset.fy); } r.style.opacity = ""; });
+    u.querySelectorAll("td.fc").forEach((c) => c.classList.remove("pre"));
+    u.querySelectorAll(".donut .ini").forEach((t) => t.classList.remove("ixh"));
+  }
+  function animarUnidad(u, conPrep) {
+    if (ixReduce()) return;
+    if (conPrep) { prepUnidad(u); void u.offsetWidth; }
+    if (!u.classList.contains("ixpre")) return;
+    const dur = 2400, t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 3);
+    const nums = [...u.querySelectorAll("[data-ixn]")], rings = [...u.querySelectorAll("[data-ixl]")], segs = [...u.querySelectorAll("[data-ixsl]")], bars = [...u.querySelectorAll("[data-ixw]")];
+    const lines = [...u.querySelectorAll(".ixdraw, .spark polyline")].map((l) => ({ l, L: l.getTotalLength() }));
+    const runs = [...u.querySelectorAll(".ixrun")].map((r) => ({ r, ln: [...r.parentNode.querySelectorAll(".ixdraw")].find((l) => l.getAttribute("stroke") === r.getAttribute("fill")) }));
+    runs.forEach((o) => { if (o.ln) o.r.style.opacity = ""; });
+    u.querySelectorAll("tbody tr").forEach((tr, ri) => tr.querySelectorAll("td.fc").forEach((c, ci) => { const d = 150 + ri * 160 + ci * 180; c.style.animationDelay = c.classList.contains("cur") ? d + "ms, " + (d + 1200) + "ms" : d + "ms"; c.classList.remove("pre"); c.classList.add("wave"); }));
+    u.querySelectorAll(".donut .ini").forEach((t) => { t.classList.remove("ixh"); t.classList.add("bota"); });
+    setTimeout(() => u.querySelectorAll(".person[data-pct='100']").forEach((tp) => {
       const dn = tp.querySelector(".donut"); if (!dn) return; const cx = dn.offsetLeft + dn.offsetWidth / 2, cy = dn.offsetTop + dn.offsetHeight / 2;
-      for (let i = 0; i < 22; i++) { const sp = document.createElement("span"), a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 45;
+      for (let i = 0; i < 26; i++) { const sp = document.createElement("span"), a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 50;
         sp.className = "chispa"; sp.style.left = (cx - 3) + "px"; sp.style.top = (cy - 3) + "px"; sp.style.background = i % 3 ? tp.style.getPropertyValue("--pc") : "var(--warn)";
-        sp.style.setProperty("--dx", Math.cos(a) * r + "px"); sp.style.setProperty("--dy", Math.sin(a) * r + "px"); sp.style.animationDelay = Math.random() * 150 + "ms";
-        tp.append(sp); setTimeout(() => sp.remove(), 1400); }
-    }), dur + 150);
+        sp.style.setProperty("--dx", Math.cos(a) * r + "px"); sp.style.setProperty("--dy", Math.sin(a) * r + "px"); sp.style.animationDelay = Math.random() * 200 + "ms";
+        tp.append(sp); setTimeout(() => sp.remove(), 1600); }
+    }), dur);
     function frame(now) {
       const k = Math.min(1, (now - t0) / dur), e = ease(k);
-      nums.forEach((o) => { o.n.textContent = k < 1 ? fmtNum(o.to * e, o.f) : o.fin; });
+      if (k >= 1 || !u.isConnected) { finUnidad(u); return; }
+      nums.forEach((n) => { n.textContent = ixFmt(+n.dataset.ixn * e, n.dataset.ixf || ""); });
       rings.forEach((c) => { c.style.strokeDashoffset = c.dataset.ixl * (1 - (+c.dataset.ixv / 100) * e); });
       segs.forEach((c) => { c.style.strokeDasharray = (c.dataset.ixsl * e) + " " + c.dataset.ixlc; });
       bars.forEach((b) => { b.style.width = (+b.dataset.ixw * e) + "%"; });
       lines.forEach((o) => { o.l.style.strokeDashoffset = o.L * (1 - e); });
-      runs.forEach((o) => { if (!o.ln) return; const p = o.ln.getPointAtLength(o.ln.getTotalLength() * e); o.r.setAttribute("cx", k < 1 ? p.x : o.cx); o.r.setAttribute("cy", k < 1 ? p.y : o.cy); });
-      if (k < 1) requestAnimationFrame(frame); else lines.forEach((o) => { o.l.style.strokeDasharray = ""; o.l.style.strokeDashoffset = ""; });
+      runs.forEach((o) => { if (!o.ln) return; const p = o.ln.getPointAtLength(o.ln.getTotalLength() * e); o.r.setAttribute("cx", p.x); o.r.setAttribute("cy", p.y); });
+      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
+  // Los bloques que aún no se han animado (INF.ixPend) quedan listos y se animan cuando llegan a la pantalla,
+  // aunque la vista se vuelva a dibujar por datos nuevos mientras tanto.
+  function animarInf(box) {
+    if (ixObs) ixObs.disconnect();
+    if (ixReduce() || !("IntersectionObserver" in window) || !INF.ixPend || !INF.ixPend.size) return;
+    const us = [...box.querySelectorAll(".ixa")].filter((u) => INF.ixPend.has(u.dataset.ixk) && !u.closest("details:not([open])"));
+    us.forEach(prepUnidad);
+    ixObs = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { ixObs.unobserve(en.target); INF.ixPend.delete(en.target.dataset.ixk); animarUnidad(en.target); } }), { threshold: 0.25 });
+    us.forEach((u) => ixObs.observe(u));
+  }
+  window.addEventListener("beforeprint", () => document.querySelectorAll(".ixa.ixpre").forEach(finUnidad));
   function renderInformes() {
     const box = $("v-informes"); if (!S.isOwner) { box.replaceChildren(); return; }
     if (!S.loaded) { box.replaceChildren(el("div", { class: "empty", text: "Cargando…" })); return; }
@@ -1947,7 +1999,7 @@ window.startApp = () => {
       el("article", { class: "sheet" },
         el("div", { class: "rep-head" }, el("div", null, el("span", { class: "lbl", text: "Coordinación de liquidaciones · Cimelec" }), el("h3", { text: INF.modo === "mes" ? "Informe mensual" : "Informe semanal" })), el("div", { class: "meta" }, el("b", { text: D.R.nombre }), el("br"), "Generado el " + fmtDL(todayISO()))),
         el("p", { class: "callout", text: frases.join(" ") }),
-        el("div", { class: "k2" },
+        el("div", { class: "k2 ixa", "data-ixk": "kpi" },
           kpi("Cumplimiento a tiempo · equipo", m.cumplimiento, fmtPct, delta(m.cumplimiento, mp.cumplimiento, "up", " pts"), D.hist.map((h) => h.m && h.m.cumplimiento), m.debidas + " con fecha vencida"),
           kpi("Tareas cerradas", m.cerradas, fmtN, delta(m.cerradas, mp.cerradas, "up"), D.hist.map((h) => h.m && h.m.cerradas)),
           kpi("Vencidas abiertas", m.vencidas, fmtN, delta(m.vencidas, mp.vencidas, "down"), D.hist.map((h) => h.m && h.m.vencidas)),
@@ -1956,7 +2008,7 @@ window.startApp = () => {
         mapaFoin(D),
         el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Requiere atención" }), el("span", { class: "muted", text: "a hoy · próximos 5 días hábiles" })),
           D.aten.length ? el("ul", { class: "att" }, D.aten.map((x) => el("li", null, el("span", { class: "chip " + x.cls }, el("i", { text: x.ic }), x.et), el("span", null, el("b", { text: x.txt }), el("br"), el("span", { class: "muted", text: x.det }))))) : el("p", { class: "muted", text: "Nada vencido ni con plazo en los próximos 5 días hábiles." })),
-        el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h4", { text: "Desempeño del equipo" }), el("div", { class: "legend" }, el("span", null, el("span", { class: "sw2", style: "background:var(--ix-co)" }), "Coordinador"), el("span", null, el("span", { class: "sw2", style: "background:var(--ix-in)" }), "Ingeniera"), el("span", null, el("span", { class: "sw2", style: "background:var(--warn)" }), "Tarde"), el("span", null, el("span", { class: "sw2 st-open" }), "Abiertas"))),
+        el("div", { class: "sec ixa", "data-ixk": "eq" }, el("div", { class: "sec-h" }, el("h4", { text: "Desempeño del equipo" }), el("div", { class: "legend" }, el("span", null, el("span", { class: "sw2", style: "background:var(--ix-co)" }), "Coordinador"), el("span", null, el("span", { class: "sw2", style: "background:var(--ix-in)" }), "Ingeniera"), el("span", null, el("span", { class: "sw2", style: "background:var(--warn)" }), "Tarde"), el("span", null, el("span", { class: "sw2 st-open" }), "Abiertas"))),
           el("div", { class: "team" }, D.pers.map(persona)),
           lineaEquipo(D),
           el("div", { class: "tleg" }, ["p1", "p2", "prof"].map((k) => el("span", null, el("i", { style: "background:" + COLOR_P[k] }), pname(k))), el("span", { text: "· cumplimiento a tiempo, " + (INF.modo === "mes" ? "últimos 6 meses" : "últimas 8 semanas") }))),
@@ -1974,7 +2026,8 @@ window.startApp = () => {
           el("dt", { text: "Revisiones" }), el("dd", { text: "Aprobaciones, devoluciones y envíos a revisión registrados en el historial dentro del periodo." }))),
         el("div", { class: "foot" }, el("span", { text: "Generado desde la Agenda de liquidaciones · solo visible para el coordinador" }), el("span", { text: "Incluye todos los contratos y personas, sin importar los filtros de la barra lateral" })))));
     const kA = INF.modo + D.R.a;
-    if (INF.anim || kA !== INF.animK) { INF.anim = false; INF.animK = kA; requestAnimationFrame(() => animarInf(box)); }
+    if (INF.anim || kA !== INF.animK) { INF.anim = false; INF.animK = kA; INF.ixPend = new Set(["kpi", "liq", "foin", "eq"]); }
+    requestAnimationFrame(() => animarInf(box));
   }
   async function exportInforme(D) {
     const r = (x) => String(x).replace(".", ",");
@@ -3495,7 +3548,7 @@ window.startApp = () => {
   // ---------- extras de la versión web: sesión y accesos ----------
   function extras() {
     const foot = document.querySelector(".side-foot"); if (!foot) return;
-    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 01/12 16:22";
+    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 01/12 16:28";
     const bell = document.createElement("button"); bell.type = "button"; bell.className = "btn"; bell.id = "btn-push"; bell.textContent = "🔔 Activar recordatorios"; bell.onclick = activarRecordatorios;
     foot.prepend(bell); estadoRecordatorios();
     const pw = document.createElement("button"); pw.type = "button"; pw.className = "btn"; pw.textContent = "Mi contraseña"; pw.onclick = () => { $("pass-err").hidden = true; $("pass-1").value = ""; $("pass-2").value = ""; $("dlg-pass").showModal(); };
