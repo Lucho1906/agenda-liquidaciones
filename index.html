@@ -1791,7 +1791,7 @@ window.startApp = () => {
           el("dt", { text: "Horas en reuniones" }), el("dd", { text: "Suma de la duración de las reuniones del periodo, propias y de Outlook (sin las ocultas). Los eventos de día completo no suman. En cada persona cuentan sus reuniones y las de ambos." }),
           el("dt", { text: "Equipo y profesionales" }), el("dd", { text: "Los indicadores del encabezado son del equipo (coordinador, ingeniera y tareas compartidas). Las tareas a nombre de «Profesionales» se miden aparte, por proyecto, y no suben ni bajan los del equipo." }),
           el("dt", { text: "Indicadores por proyecto" }), el("dd", { text: "Las mismas medidas, filtradas por el contrato de cada tarea. La fila «Consolidado» suma todos los proyectos, incluidas las tareas sin contrato." }),
-          el("dt", { text: "Avance de liquidación: gestión" }), el("dd", { text: "Promedio de los requisitos principales del contrato según su etapa, a hoy: " + PESO_TXT + "." }),
+          el("dt", { text: "Avance de liquidación: gestión" }), el("dd", { text: "Promedio de los requisitos principales del contrato según su etapa, a hoy: " + PESO_TXT + ". Los FOIN valen el promedio de sus etapas (07, anexos, 08, 09, 10)." }),
           el("dt", { text: "Avance de liquidación: cerrado" }), el("dd", { text: "Requisitos principales aprobados por IDU o por la ESP ÷ total de requisitos principales del contrato, a hoy. En la tabla se muestra «gestión · cerrado»." }),
           el("dt", { text: "Requisitos cerrados en el periodo" }), el("dd", { text: "Cambios a «Aprobado por IDU» o «Aprobado por la ESP» registrados en el historial dentro del periodo; cada requisito cuenta una vez." }),
           el("dt", { text: "Revisiones" }), el("dd", { text: "Aprobaciones, devoluciones y envíos a revisión registrados en el historial dentro del periodo." }))),
@@ -2066,12 +2066,29 @@ window.startApp = () => {
   // Solo los FOIN: si el requisito principal tiene entregables, su plazo es el más tardío de ellos y no se edita a mano.
   // Sin fechas en los entregables, se mantiene el plazo propio del principal. El plazo propio queda guardado en plPropio.
   const esFoin = (x) => x.n === "p" && /^\s*FOIN\b/i.test(x.q || "");
+  // Además, el FOIN avanza por etapas: sus entregables (07 → anexos/planos récord → 08 → 09 → 10), cada uno con su estado y plazo.
+  // Avance del FOIN = promedio del PESO de sus etapas. En la curva S cuenta cada etapa con plazo.
+  const ordenEtapa = (q, i) => { const m = /FOIN[\s\-]*0?(\d+)/i.exec(q || ""); return m ? +m[1] : /anexo|plano/i.test(q || "") ? 7.5 : 100 + i; };
   function plazoFoin(its) {
     if (!its.some(esFoin)) return its;
-    const hk = {}, mx = {};
-    annotate(its).forEach((y) => { if (y.n !== "e" || !y.p || y.oculto) return; hk[y.p] = true; if (y.pl && (!mx[y.p] || y.pl > mx[y.p])) mx[y.p] = y.pl; });
-    return its.map((x) => esFoin(x) && hk[x.r] ? Object.assign({}, x, { plPropio: x.pl || "", pl: mx[x.r] || x.pl || "", plAuto: true }) : x);
+    const hk = {}, mx = {}, ets = {};
+    annotate(its).forEach((y) => { if (y.n !== "e" || !y.p || y.oculto) return; hk[y.p] = true; (ets[y.p] = ets[y.p] || []).push(y); if (y.pl && (!mx[y.p] || y.pl > mx[y.p])) mx[y.p] = y.pl; });
+    return its.map((x) => {
+      if (!(esFoin(x) && hk[x.r])) return x;
+      const etapas = ets[x.r].map((y, i) => ({ r: y.r, q: y.q || "", s: y.s || "EN PROCESO", pl: y.pl || "", k: ordenEtapa(y.q, i) })).sort((a, b) => a.k - b.k);
+      const foinAv = etapas.reduce((t, y) => t + (PESO[y.s] || 0), 0) / etapas.length;
+      return Object.assign({}, x, { plPropio: x.pl || "", pl: mx[x.r] || x.pl || "", plAuto: true, etapas, foinAv });
+    });
   }
+  // Etapa en curso, etapas que avanzaron antes que la anterior y plazos que van antes que el de la etapa anterior
+  function foinEtapas(x) {
+    const et = x.etapas || [], act = et.find((y) => !cerrado(y.s)) || null;
+    const fuera = et.filter((y, i) => entregado(y.s) && et.slice(0, i).some((z) => !entregado(z.s) && z.k < y.k));
+    const plMal = et.filter((y, i) => y.pl && et.slice(0, i).some((z) => z.pl && z.pl > y.pl && z.k < y.k));
+    return { act, fuera, plMal };
+  }
+  // Puntos de la curva S: cada principal con plazo; un FOIN con etapas fechadas entra por cada etapa con plazo
+  const puntosCurva = (ps) => ps.flatMap((x) => x.etapas && x.etapas.some((y) => y.pl) ? x.etapas.filter((y) => y.pl).map((y) => ({ pl: y.pl, ent: entregado(y.s) })) : x.pl ? [{ pl: x.pl, ent: entregado(x.s) }] : []);
   function annotate(items0) {
     // En algunas listas los entregables aparecen antes de su requisito principal: se ubican debajo de él.
     const items = []; let pend = [], et = null, seenP = false;
@@ -2094,8 +2111,8 @@ window.startApp = () => {
     const ps = its.filter((x) => x.n === "p"), cnt = {}; EST.forEach((e) => (cnt[e] = 0));
     ps.forEach((x) => { if (cnt[x.s] != null) cnt[x.s]++; else cnt["EN PROCESO"]++; });
     const pend = its.filter((x) => (x.n === "p" || x.n === "e") && !entregado(x.s) && x.pl);
-    const pts = EST.reduce((t, e) => t + cnt[e] * PESO[e], 0), done = cnt["APROBADO POR IDU"] + cnt["APROBADO POR LA ESP"];
-    return { total: ps.length, cnt, done, pts, pct: ps.length ? Math.round(pts / ps.length * 100) : 0, pctC: ps.length ? Math.round(done / ps.length * 100) : 0, pctE: ps.length ? Math.round(ps.filter((x) => entregado(x.s)).length / ps.length * 100) : 0, nPl: ps.filter((x) => x.pl).length, pctEP: ps.some((x) => x.pl) ? Math.round(ps.filter((x) => x.pl && entregado(x.s)).length / ps.filter((x) => x.pl).length * 100) : 0, radP: ps.filter((x) => entregado(x.s) && !cerrado(x.s)).length, late: pend.filter((x) => x.pl < t0).length, lateP: pend.filter((x) => x.pl < t0 && x.n === "p").length, lateE: pend.filter((x) => x.pl < t0 && x.n === "e").length, next: pend.filter((x) => x.pl >= t0).map((x) => x.pl).sort()[0] || "", has: !!(S.liq[cid] && S.liq[cid].items) };
+    const pts = ps.reduce((t, x) => t + (x.foinAv != null ? x.foinAv : PESO[x.s] || 0), 0), puc = puntosCurva(ps), done =cnt["APROBADO POR IDU"] + cnt["APROBADO POR LA ESP"];
+    return { total: ps.length, cnt, done, pts, pct: ps.length ? Math.round(pts / ps.length * 100) : 0, pctC: ps.length ? Math.round(done / ps.length * 100) : 0, pctE: ps.length ? Math.round(ps.filter((x) => entregado(x.s)).length / ps.length * 100) : 0, nPl: ps.filter((x) => x.pl).length, nPu: puc.length, pctEP: puc.length ? Math.round(puc.filter((u) => u.ent).length / puc.length * 100) : 0, radP: ps.filter((x) => entregado(x.s) && !cerrado(x.s)).length, late: pend.filter((x) => x.pl < t0).length, lateP: pend.filter((x) => x.pl < t0 && x.n === "p").length, lateE: pend.filter((x) => x.pl < t0 && x.n === "e").length, next: pend.filter((x) => x.pl >= t0).map((x) => x.pl).sort()[0] || "", has: !!(S.liq[cid] && S.liq[cid].items) };
   }
   // ---- Curva S: planeado (según plazos) contra real (foto diaria del avance) ----
   // La foto de cada día se guarda en liqmod/<contrato>__curva: { serie: { "aaaa-mm-dd": [gestión, cerrado, entregado, entregado de los que tienen plazo] } }
@@ -2138,7 +2155,7 @@ window.startApp = () => {
   }
   function curvaS(c, items, st) {
     const t0 = todayISO(), ps = items.filter((x) => x.n === "p" && !x.oculto), tot = ps.length;
-    const pls = ps.filter((x) => x.pl).map((x) => x.pl).sort();
+    const pls = puntosCurva(ps).map((u) => u.pl).sort(), sinPl = ps.filter((x) => !x.pl).length, nFo = ps.filter((x) => x.etapas && x.etapas.some((y) => y.pl)).length;
     const serie = Object.assign({}, (S.liqmod[c.id + "__" + CURVA] || {}).serie || {}); serie[t0] = [st.pct, st.pctC, st.pctE, st.pctEP];
     const dias = Object.keys(serie).filter((d) => serie[d].length > 3).sort();
     const nP = pls.length, plan = (d) => nP ? Math.round(pls.filter((p) => p <= d).length / nP * 100) : 0;
@@ -2150,7 +2167,7 @@ window.startApp = () => {
       el("div", null, el("b", { text: pH + "%" }), el("span", { text: "planeado a hoy: debían estar entregados" })),
       el("div", null, el("b", { text: st.pctEP + "%" }), el("span", { text: "real a hoy: radicados o aprobados" })),
       el("div", { class: dif < 0 ? "neg" : "pos" }, el("b", { text: (dif > 0 ? "+" : "") + dif + " pts" }), el("span", { text: dif < 0 ? "atraso contra el plan" : "al día o adelantado" })),
-      el("div", null, el("b", { text: nP + " de " + tot }), el("span", { text: "principales con plazo (los que entran a la curva)" }))));
+      el("div", null, el("b", { text: String(nP) }), el("span", { text: "puntos con plazo en la curva" + (nFo ? " (los FOIN cuentan por etapa)" : "") }))));
     // escala de fechas
     const ini0 = [pls[0] || t0, dias[0]].sort()[0], fin0 = [pls[pls.length - 1] || t0, t0].sort().pop();
     const addD = (d, n) => iso(addDays(parse(d), n));
@@ -2174,9 +2191,9 @@ window.startApp = () => {
     linea(3, "var(--c)", 3);
     mk("circle", { cx: X(t0), cy: Y(st.pctEP), r: 4.5, fill: "var(--c)" });
     box.append(svg, el("div", { class: "cv-leg" },
-      el("span", null, el("i", { class: "pl" }), "Planeado: según el plazo de cada principal"),
+      el("span", null, el("i", { class: "pl" }), "Planeado: según el plazo de cada principal (FOIN: de cada etapa)"),
       el("span", null, el("i"), "Real: radicados o aprobados")),
-      el("small", { class: "muted", text: "Se mide sobre los principales que tienen plazo" + (nP < tot ? " (" + nP + " de " + tot + "; ponle plazo a los demás para que entren)" : "") + ". La línea real se arma con una foto diaria del avance desde el " + fmtD(dias[0]) + "." }));
+      el("small", { class: "muted", text: "Se mide sobre los principales que tienen plazo; los FOIN, por cada etapa (07, anexos, 08, 09, 10) que tenga plazo" + (sinPl ? " (" + sinPl + " de " + tot + " principales sin plazo no entran; ponles plazo)" : "") + ". La línea real se arma con una foto diaria del avance desde el " + fmtD(dias[0]) + "." }));
     return box;
   }
   const stackBar = (cnt) => el("div", { class: "sbar", title: EST.map((e) => EST_L[e] + ": " + cnt[e]).join("\n") }, EST.map((e) => cnt[e] ? el("span", { style: "flex:" + cnt[e] + ";background:" + EST_C[e] }) : null));
@@ -2604,7 +2621,7 @@ window.startApp = () => {
     const items = annotate(liqItems(c.id)), st = liqStats(c.id);
     parts.push(el("div", { class: "lq-stats" },
       el("div", { class: "lq-duo", style: colorVars(c.color) },
-        el("div", { class: "lq-ind", style: "--ic:var(--c)", title: PESO_TXT }, el("span", { class: "lbl", text: "Avance de gestión" }), el("b", { text: st.total ? st.pct + "%" : "–" }), el("span", { class: "bar" }, el("i", { style: "width:" + st.pct + "%" })), el("small", { text: "Suma por etapa: radicado a interventoría 25%, aprobado por interventoría 40%, a IDU 50%, a la ESP 60%, aprobado 100%." })),
+        el("div", { class: "lq-ind", style: "--ic:var(--c)", title: PESO_TXT }, el("span", { class: "lbl", text: "Avance de gestión" }), el("b", { text: st.total ? st.pct + "%" : "–" }), el("span", { class: "bar" }, el("i", { style: "width:" + st.pct + "%" })), el("small", { text: "Suma por etapa: radicado a interventoría 25%, aprobado por interventoría 40%, a IDU 50%, a la ESP 60%, aprobado 100%. Los FOIN, promedio de sus etapas." })),
         el("div", { class: "lq-ind", style: "--ic:" + EST_C["APROBADO POR IDU"] }, el("span", { class: "lbl", text: "Avance cerrado" }), el("b", { text: st.total ? st.pctC + "%" : "–" }), el("span", { class: "bar" }, el("i", { style: "width:" + st.pctC + "%" })), el("small", { text: st.done + " de " + st.total + " requisitos principales aprobados por IDU o por la ESP." }))),
       (st.radP || st.late) ? el("div", { class: "lq-gap" }, st.radP ? el("span", null, el("b", { text: (st.pct - st.pctC) + " puntos radicados esperan aprobación" }), " (" + st.radP + (st.radP === 1 ? " principal" : " principales") + "): cuando los aprueben, el avance cerrado los alcanza.") : null,
         st.late ? el("span", { class: "late", text: (st.radP ? " · " : "") + "Plazo vencido: " + st.lateP + (st.lateP === 1 ? " principal" : " principales") + " y " + st.lateE + (st.lateE === 1 ? " entregable" : " entregables") + "." }) : null) : null,
@@ -2678,6 +2695,15 @@ window.startApp = () => {
     return el("select", { class: "est", "aria-label": "Estado de " + x.q, style: "--e:" + (EST_C[x.s] || "#64748b"), disabled: S.readOnly, onclick: (e) => e.stopPropagation(), onchange: (e) => saveLiq(c, x, { s: e.target.value }) },
       known ? null : el("option", { value: x.s || "", text: x.s || "Sin estado", selected: true }), EST.map((e) => el("option", { value: e, text: EST_L[e], selected: x.s === e })));
   }
+  // FOIN: etapa en curso, avance por etapas y avisos de orden (no bloquean)
+  function foinTags(x) {
+    if (!x.etapas) return [];
+    const F = foinEtapas(x), nom = (y) => y.q.replace(/\s*\(.*$/, "").slice(0, 40);
+    return [
+      el("span", { class: "rad-tag", title: "Avance por etapas (promedio de sus entregables)\n" + x.etapas.map((y) => nom(y) + ": " + (EST_L[y.s] || y.s) + (y.pl ? " · plazo " + fmtD(y.pl) : "")).join("\n"), text: (F.act ? "Etapa: " + nom(F.act) + " · " + (EST_L[F.act.s] || F.act.s) : "Etapas cerradas") + " · avance " + Math.round(x.foinAv * 100) + "%" }),
+      F.fuera.length ? el("span", { class: "late", title: "Avanzó una etapa antes que otra anterior: revisa los estados", text: "fuera de orden: " + F.fuera.map(nom).join(", ") }) : null,
+      F.plMal.length ? el("span", { class: "late", title: "Su plazo va antes que el de una etapa anterior", text: "plazo antes que la etapa anterior: " + F.plMal.map(nom).join(", ") }) : null];
+  }
   function liqRow(c, x, kids, filtering, ctx) {
     const t0 = todayISO(), late = x.pl && x.pl < t0 && !entregado(x.s), open = isOpen(x.r);
     const kd = kids ? kids.filter((k) => !k.oculto) : null;
@@ -2688,6 +2714,7 @@ window.startApp = () => {
         el("div", { class: "lq-m" }, ctx ? el("span", { class: "ctx-tag", text: "contexto: no cumple el filtro, sus entregables sí" }) : null, x.n === "e" && (S.liqmod[c.id + "__" + x.r] || {}).excepcion ? el("span", { class: "ctx-tag", title: "Lo dejaste a mano por detrás del requisito principal; los cambios del principal no lo mueven", text: "excepción: no sigue al principal" }) : null, x.a ? el("span", { class: "tag", text: x.a }) : null,
           kd && kd.length ? el("button", { type: "button", class: "lq-tog", onclick: () => { L.open[x.r] = !open; renderLiq(); } }, (open ? "Ocultar entregables" : "Ver entregables") + " · " + kd.filter((k) => cerrado(k.s)).length + "/" + kd.length + " cerrados" + (filtering && kids.filter((k) => liqFilterMatch(k)).length !== kd.length ? " · " + kids.filter((k) => liqFilterMatch(k)).length + " coinciden" : "")) : null,
           x.rp ? el("span", { text: x.rp }) : null,
+          ...foinTags(x),
           x.pl ? el("span", { class: late ? "late" : "", title: x.plAuto ? "Plazo automático: el más tardío de sus entregables" : null, text: (late ? "Venció " : "Plazo ") + fmtD(x.pl) + (x.plAuto ? " (de sus entregables)" : "") }) : (x.plt ? el("span", { text: x.plt }) : null),
           nRad(x) ? el("span", { class: "rad-tag", title: (x.rads || []).map((e, i) => (EV_L[e.tipo]) + " · " + (EST_L[e.s] || e.s) + " · " + fmtDY(e.f) + (e.n ? " · " + e.n : "")).join("\n"), text: (nRad(x) === 1 ? "Radicado " : nRad(x) + " radicaciones · última ") + fmtD(ultRad(x)) }) : null,
           ...(cronoTag(x) || []),
@@ -3288,7 +3315,7 @@ window.startApp = () => {
   // ---------- extras de la versión web: sesión y accesos ----------
   function extras() {
     const foot = document.querySelector(".side-foot"); if (!foot) return;
-    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 23/11 16:59";
+    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 01/12 15:15";
     const bell = document.createElement("button"); bell.type = "button"; bell.className = "btn"; bell.id = "btn-push"; bell.textContent = "🔔 Activar recordatorios"; bell.onclick = activarRecordatorios;
     foot.prepend(bell); estadoRecordatorios();
     const pw = document.createElement("button"); pw.type = "button"; pw.className = "btn"; pw.textContent = "Mi contraseña"; pw.onclick = () => { $("pass-err").hidden = true; $("pass-1").value = ""; $("pass-2").value = ""; $("dlg-pass").showModal(); };
