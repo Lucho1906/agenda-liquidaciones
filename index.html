@@ -2351,7 +2351,9 @@ window.startApp = () => {
     annotate(its).forEach((y) => { if (y.n !== "e" || !y.p || y.oculto) return; hk[y.p] = true; (ets[y.p] = ets[y.p] || []).push(y); if (y.pl && (!mx[y.p] || y.pl > mx[y.p])) mx[y.p] = y.pl; });
     return its.map((x) => {
       if (!(esFoin(x) && hk[x.r])) return x;
-      const etapas = ets[x.r].map((y, i) => ({ r: y.r, q: y.q || "", s: y.s || "EN PROCESO", pl: y.pl || "", k: ordenEtapa(y.q, i) })).sort((a, b) => a.k - b.k);
+      // Solo son etapas los FOIN numerados y los anexos/planos récord; otros entregables (p. ej. «Radicación solicitud…») no
+      const etapas = ets[x.r].map((y, i) => ({ r: y.r, q: y.q || "", s: y.s || "EN PROCESO", pl: y.pl || "", k: ordenEtapa(y.q, i) })).filter((y) => y.k < 100).sort((a, b) => a.k - b.k);
+      if (!etapas.length) return Object.assign({}, x, { plPropio: x.pl || "", pl: mx[x.r] || x.pl || "", plAuto: true });
       const foinAv = etapas.reduce((t, y) => t + (PESO[y.s] || 0), 0) / etapas.length;
       return Object.assign({}, x, { plPropio: x.pl || "", pl: mx[x.r] || x.pl || "", plAuto: true, etapas, foinAv });
     });
@@ -3597,7 +3599,7 @@ window.startApp = () => {
   // ---------- extras de la versión web: sesión y accesos ----------
   function extras() {
     const foot = document.querySelector(".side-foot"); if (!foot) return;
-    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 03/12 10:15";
+    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 03/12 14:41";
     const bell = document.createElement("button"); bell.type = "button"; bell.className = "btn"; bell.id = "btn-push"; bell.textContent = "🔔 Activar recordatorios"; bell.onclick = activarRecordatorios;
     foot.prepend(bell); estadoRecordatorios();
     const pw = document.createElement("button"); pw.type = "button"; pw.className = "btn"; pw.textContent = "Mi contraseña"; pw.onclick = () => { $("pass-err").hidden = true; $("pass-1").value = ""; $("pass-2").value = ""; $("dlg-pass").showModal(); };
