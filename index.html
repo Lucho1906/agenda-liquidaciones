@@ -3038,7 +3038,7 @@ window.startApp = () => {
   }
   // ---------- Cronología del requisito: bitácora, compromisos y versiones ----------
   // Cada evento: { id, f, tipo: compromiso|rad|obs|apr|nota, a: int|idu|esp|nos (con quién), v, of, n, prom, s (estado que dejó), por, t }
-  const QUIEN = { nos: ["Profesional / nosotros", "var(--muted)"], int: ["Interventoría", EST_C["RADICADO A INT"]], idu: ["IDU", EST_C["RADICADO A IDU"]], esp: ["ESP", EST_C["RADICADO A LA ESP"]] };
+  const QUIEN = { nos: ["Profesional / nosotros", "var(--muted)"], int: ["Interventoría", EST_C["RADICADO A INT"]], idu: ["IDU", EST_C["RADICADO A IDU"]], esp: ["ESP", EST_C["RADICADO A LA ESP"]], inta: ["Interventoría (aprobado)", EST_C["APROBADO POR INT"]] };
   const BIT_T = { compromiso: ["Compromiso de fecha", "var(--accent)", "⏱"], rad: ["Radicación", EST_C["RADICADO A INT"], "↑"], obs: ["Observaciones", "var(--late)", "!"], apr: ["Aprobación", "var(--done)", "✓"], nota: ["Nota", "var(--muted)", "✎"] };
   const VERS = ["v1", "v2", "v3", "v4", "v5", "v6"];
   const bitTexto = (e) => (BIT_T[e.tipo] || ["Evento"])[0] + (e.tipo === "rad" ? " a " + QUIEN[e.a][0] : e.tipo === "obs" || e.tipo === "apr" ? " de " + QUIEN[e.a][0] : "") + " · " + e.v + " · " + fmtD(e.f) + (e.tipo === "compromiso" && e.prom ? " (para el " + fmtD(e.prom) + ")" : "") + (e.of ? " · " + e.of : "") + (e.n ? " · " + e.n.slice(0, 120) : "");
@@ -3050,7 +3050,7 @@ window.startApp = () => {
     return "";
   }
   // Con quién queda el documento después de cada evento
-  const quedaCon = (e, antes) => e.tipo === "rad" ? e.a : e.tipo === "obs" ? "nos" : e.tipo === "apr" ? (e.a === "int" ? "int" : "fin") : antes;
+  const quedaCon = (e, antes) => e.tipo === "rad" ? e.a : e.tipo === "obs" ? "nos" : e.tipo === "apr" ? (e.a === "int" ? "inta" : "fin") : antes; // aprobado por INT: sigue con ella, ya aprobado, hasta que se radique al IDU
   function cronoCalc(x) {
     const ev = (x.bit || []).slice().sort((a, b) => (a.f + (a.t || "")).localeCompare(b.f + (b.t || ""))), t0 = todayISO();
     const tr = []; let cur = null, h = "nos";
@@ -3102,7 +3102,7 @@ window.startApp = () => {
     let cargar = () => {};
     if (!ro) {
       const tipo = el("select", { "aria-label": "Tipo de evento" }, Object.entries(BIT_T).map(([k, v]) => el("option", { value: k, text: v[0], selected: k === "rad" })));
-      const quien = el("select", { "aria-label": "A o de quién" }, ["int", "idu", "esp", "nos"].map((k) => el("option", { value: k, text: QUIEN[k][0] })));
+      const quien = el("select", { "aria-label": "A o de quién" }, ["int", "idu", "esp", "nos"].map((k) => el("option", { value: k, text: QUIEN[k][0], selected: k === (K.h === "inta" ? "idu" : "int") })));
       const fe = el("input", { type: "date", value: t0, "aria-label": "Fecha del evento" });
       const ve = el("select", { "aria-label": "Versión" }, VERS.map((v) => el("option", { value: v, text: v, selected: v === sugV })));
       const prom = el("input", { type: "date", "aria-label": "Fecha prometida" });
@@ -3134,7 +3134,7 @@ window.startApp = () => {
         nota.textContent = sug ? "⚠ Ojo: una «" + BIT_T[tipo.value][0] + "» de " + QUIEN[quien.value][0] + " normalmente deja el requisito en «" + EST_L[sug] + "», y elegiste «" + EST_L[est.value] + "». Revisa el tipo de evento." : est.value ? "Al guardar, el requisito pasa a «" + EST_L[est.value] + "»." : "El estado no cambia."; };
       const btn = el("button", { type: "button", class: "btn primary", text: "Agregar a la bitácora" });
       const cancelEd = el("button", { type: "button", class: "btn", text: "Cancelar edición", hidden: true });
-      const limpiar = () => { editId = null; tipo.value = "rad"; fe.value = t0; of.value = ""; nt.value = ""; prom.value = ""; por.value = x.rp || ""; usarPl.checked = !x.plAuto; btn.textContent = "Agregar a la bitácora"; btn.classList.remove("armed"); cancelEd.hidden = true; sync(); };
+      const limpiar = () => { editId = null; tipo.value = "rad"; quien.value = K.h === "inta" ? "idu" : "int"; fe.value = t0; of.value = ""; nt.value = ""; prom.value = ""; por.value = x.rp || ""; usarPl.checked = !x.plAuto; btn.textContent = "Agregar a la bitácora"; btn.classList.remove("armed"); cancelEd.hidden = true; sync(); };
       cancelEd.onclick = limpiar;
       // Lápiz de la bitácora: carga el evento en el formulario para corregirlo
       cargar = (e) => { editId = null; tipo.value = BIT_T[e.tipo] ? e.tipo : "nota"; sync(); if (!fQuien.hidden && e.a) quien.value = e.a;
@@ -3599,7 +3599,7 @@ window.startApp = () => {
   // ---------- extras de la versión web: sesión y accesos ----------
   function extras() {
     const foot = document.querySelector(".side-foot"); if (!foot) return;
-    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 03/12 14:41";
+    const who = document.createElement("div"); who.className = "who-box"; who.textContent = yo.email + (yo.rol === "coordinador" ? " · coordinador" : " · ingeniera") + " · versión 03/12 15:06";
     const bell = document.createElement("button"); bell.type = "button"; bell.className = "btn"; bell.id = "btn-push"; bell.textContent = "🔔 Activar recordatorios"; bell.onclick = activarRecordatorios;
     foot.prepend(bell); estadoRecordatorios();
     const pw = document.createElement("button"); pw.type = "button"; pw.className = "btn"; pw.textContent = "Mi contraseña"; pw.onclick = () => { $("pass-err").hidden = true; $("pass-1").value = ""; $("pass-2").value = ""; $("dlg-pass").showModal(); };
